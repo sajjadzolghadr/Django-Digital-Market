@@ -33,7 +33,7 @@ class Order(models.Model):
 
 class OrderDetail(models.Model):
     order = models.ForeignKey(Order,on_delete=models.CASCADE,related_name='details')
-    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    product = models.ForeignKey(Product,on_delete=models.SET_NULL,null=True,blank=True)
     quantity = models.PositiveIntegerField(default=1)
     amount = models.FloatField()
     has_paid = models.BooleanField(default=False)

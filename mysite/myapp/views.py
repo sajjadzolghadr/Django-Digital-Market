@@ -165,15 +165,30 @@ def edit_product(request,id):
 
     return render(request, 'myapp/edit_product.html', {'form': form, 'product': product})
 
+@login_required
 def delete_product(request, id):
-    product = Product.objects.get(id=id)
+    product = get_object_or_404(Product, id=id)
+
     if product.seller != request.user:
         return redirect('invalid')
+
     if request.method == 'POST':
+
+        OrderDetail.objects.filter(
+            product=product,
+            has_paid=False
+        ).delete()
+
         product.delete()
+
+        messages.success(request, 'Product deleted successfully.')
         return redirect('index')
 
-    return render(request, 'myapp/delete_product.html', {'product': product})
+    return render(
+        request,
+        'myapp/delete_product.html',
+        {'product': product}
+    )
 
 def register(request):
     if request.method == 'POST':
