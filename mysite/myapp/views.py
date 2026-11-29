@@ -13,6 +13,7 @@ from django.utils import timezone
 from datetime import timedelta
 from django.core.paginator import Paginator
 from django.db import transaction
+from django.utils.http import url_has_allowed_host_and_scheme
 # Create your views here.
 def index(request):
     query = request.GET.get('q', '')
@@ -75,6 +76,15 @@ def index(request):
             ).aggregate(
                 total=Sum('amount')
             )['total'] or 0
+    if request.user.is_authenticated:
+        for product in products:
+            product.cart_purchase = Purchase.objects.filter(
+                user=request.user,
+                product=product
+            ).first()
+    else:
+        for product in products:
+            product.cart_purchase = None
     return render(request, 'myapp/index.html', {'products': products,'orders': orders,'total_sales': total_sales,'latest_product': latest_product, 'latest_order': latest_order, 'latest_user': latest_user,'customers': customers,'seller_products': seller_products,'seller_orders': seller_orders,'query': query,'sort': sort,'min_price': min_price,'max_price': max_price})
 
 @login_required
@@ -663,6 +673,17 @@ def mark_notification_read(request, id):
 
     return redirect('notifications')
 
+def cart_redirect(request):
+    next_url = request.POST.get('next')
+
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()}
+    ):
+        return redirect(next_url)
+
+    return redirect('my_purchases')
+
 @login_required
 def increase_quantity(request, id):
     purchase = get_object_or_404(
@@ -680,7 +701,7 @@ def increase_quantity(request, id):
             f'Only {purchase.product.stock} units are available in stock.'
         )
 
-    return redirect('my_purchases')
+    return cart_redirect(request)
 
 
 @login_required
@@ -697,7 +718,7 @@ def decrease_quantity(request, id):
     else:
         purchase.delete()
 
-    return redirect('my_purchases')
+    return cart_redirect(request)
 
 @login_required
 def remove_from_cart(request, id):
