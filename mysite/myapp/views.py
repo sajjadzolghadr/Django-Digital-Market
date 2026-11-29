@@ -90,6 +90,7 @@ def index(request):
 @login_required
 def detail(request, id):
     product = get_object_or_404(Product, id=id)
+    purchase = Purchase.objects.filter(user=request.user,product=product).first()
     reviews = Review.objects.filter(product=product).select_related('customer__user')
     average_rating = reviews.aggregate(avg=Avg('rating'))['avg']
     review_count = reviews.count()
@@ -107,6 +108,7 @@ def detail(request, id):
         'can_review': can_review,
         'average_rating': average_rating,
         'review_count': review_count,
+        'purchase': purchase,
     })
 
 
