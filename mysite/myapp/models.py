@@ -12,6 +12,7 @@ class Product(models.Model):
     name = models.CharField(max_length=100)
     description = models.CharField(max_length=500)
     price = models.FloatField()
+    discount = models.PositiveIntegerField(default=0)
     category = models.ForeignKey(Category,on_delete=models.SET_NULL,null=True,blank=True)
     image = models.ImageField(upload_to='product_images/',null=True,blank=True)
     file = models.FileField(upload_to='uploads')
