@@ -27,7 +27,7 @@ class CategoryForm(forms.ModelForm):
 class ProductForm(forms.ModelForm):
     class Meta:
         model = Product
-        fields = ['name', 'description', 'price','category','stock','image', 'file']
+        fields = ['name', 'description', 'price','category','stock','image','discount', 'file']
         widgets = {
             'name': forms.TextInput(attrs={
                 'class': 'form-control',
@@ -59,6 +59,12 @@ class ProductForm(forms.ModelForm):
                 'min': '0',
                 'step': '1'
             }),
+            'discount': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter discount percentage',
+                'min': 0,
+                'max': 100,
+            }),
         }
 
         def clean_price(self):
@@ -68,6 +74,16 @@ class ProductForm(forms.ModelForm):
                 raise forms.ValidationError('Price cannot be negative.')
 
             return price
+
+        def clean_discount(self):
+            discount = self.cleaned_data.get('discount')
+
+            if discount < 0 or discount > 100:
+                raise forms.ValidationError(
+                    'Discount must be between 0 and 100.'
+                )
+
+            return discount
 
 class RegisterForm(forms.ModelForm):
     ROLE_CHOICES = [
