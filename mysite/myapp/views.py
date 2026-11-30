@@ -85,6 +85,8 @@ def index(request):
     else:
         for product in products:
             product.cart_purchase = None
+    for product in products:
+        product.discounted_price = product.price * (100 - product.discount) / 100
     return render(request, 'myapp/index.html', {'products': products,'orders': orders,'total_sales': total_sales,'latest_product': latest_product, 'latest_order': latest_order, 'latest_user': latest_user,'customers': customers,'seller_products': seller_products,'seller_orders': seller_orders,'query': query,'sort': sort,'min_price': min_price,'max_price': max_price})
 
 @login_required
