@@ -275,7 +275,17 @@ def my_purchases(request):
     ).select_related('product')
 
     for purchase in purchases:
-        purchase.subtotal = purchase.product.price * purchase.quantity
+        product = purchase.product
+
+        purchase.original_subtotal = product.price * purchase.quantity
+
+        purchase.discounted_price = (
+            product.price * (100 - product.discount) / 100
+        )
+
+        purchase.subtotal = (
+            purchase.discounted_price * purchase.quantity
+        )
 
     total = sum(
         purchase.subtotal

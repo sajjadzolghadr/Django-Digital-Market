@@ -4,7 +4,23 @@
 {% for purchase in purchases %}
   <div class="card p-3 mb-2">
     <h5>{{ purchase.product.name }}</h5>
-    <p>Price: ${{ purchase.product.price }}</p>
+    <div class="mb-2">
+    {% if purchase.product.discount > 0 %}
+        <span class="text-muted text-decoration-line-through">
+            ${{ purchase.product.price|floatformat:2 }}
+        </span>
+        <span class="badge bg-danger">
+            {{ purchase.product.discount }}% OFF
+        </span>
+        <p class="text-success fw-bold mb-0">
+            ${{ purchase.discounted_price|floatformat:2 }}
+        </p>
+    {% else %}
+        <p class="fw-bold mb-0">
+            ${{ purchase.product.price|floatformat:2 }}
+        </p>
+    {% endif %}
+</div>
     <div class="d-flex align-items-center gap-2 mb-2">
     <span>Quantity:</span>
 
