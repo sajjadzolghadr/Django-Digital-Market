@@ -310,7 +310,7 @@ def submit_order(request):
                     order=order,
                     product=purchase.product,
                     quantity=purchase.quantity,
-                    amount=purchase.product.price * purchase.quantity,
+                    amount=(purchase.product.price *(100 - purchase.product.discount) / 100) * purchase.quantity,
                     has_paid=False
                 )
             Notification.objects.create(
