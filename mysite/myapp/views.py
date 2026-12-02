@@ -93,6 +93,7 @@ def index(request):
 def detail(request, id):
     product = get_object_or_404(Product, id=id)
     purchase = Purchase.objects.filter(user=request.user,product=product).first()
+    product.discounted_price = (product.price * (100 - product.discount) / 100)
     reviews = Review.objects.filter(product=product).select_related('customer__user')
     average_rating = reviews.aggregate(avg=Avg('rating'))['avg']
     review_count = reviews.count()
