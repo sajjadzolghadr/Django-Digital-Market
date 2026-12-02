@@ -41,13 +41,29 @@
 
     <!-- Price -->
     <div class="col-md-6">
-        <div class="p-2 bg-light rounded-2 h-100">
-            <small class="text-muted fw-bold d-block mb-2">Price</small>
+    <div class="p-2 bg-light rounded-2 h-100">
+        <small class="text-muted fw-bold d-block mb-2">Price</small>
+
+        {% if product.discount > 0 %}
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="text-muted text-decoration-line-through">
+                    ${{ product.price|floatformat:2 }}
+                </span>
+                <span class="badge bg-danger">
+                    {{ product.discount }}% OFF
+                </span>
+            </div>
+
             <h4 class="text-success fw-bold mb-0">
-                ${{ product.price }}
+                ${{ product.discounted_price|floatformat:2 }}
             </h4>
-        </div>
+        {% else %}
+            <h4 class="text-success fw-bold mb-0">
+                ${{ product.price|floatformat:2 }}
+            </h4>
+        {% endif %}
     </div>
+</div>
 
     <!-- File -->
     <div class="col-md-6">
