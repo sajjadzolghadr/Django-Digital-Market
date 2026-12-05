@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth.models import User,Group
-from .models import Product, Customer, Review , Category
+from .models import Product, Customer, Review , Category , Coupon
 from django.contrib.auth.forms import PasswordChangeForm
 
 class CategoryForm(forms.ModelForm):
@@ -181,3 +181,53 @@ class ProfileForm(forms.ModelForm):
                 'class': 'form-control'
             }),
         }
+
+class CouponForm(forms.ModelForm):
+    class Meta:
+        model = Coupon
+        fields = ['code', 'discount', 'valid_from', 'valid_to', 'active']
+
+        widgets = {
+            'code': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter coupon code'
+            }),
+            'discount': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter discount percentage',
+                'min': 1,
+                'max': 100
+            }),
+            'valid_from': forms.DateTimeInput(attrs={
+                'class': 'form-control',
+                'type': 'datetime-local'
+            }),
+            'valid_to': forms.DateTimeInput(attrs={
+                'class': 'form-control',
+                'type': 'datetime-local'
+            }),
+            'active': forms.CheckboxInput(attrs={
+                'class': 'form-check-input'
+            }),
+        }
+
+    def clean_code(self):
+        return self.cleaned_data['code'].strip().upper()
+
+    def clean_discount(self):
+        discount = self.cleaned_data['discount']
+        if not 1 <= discount <= 100:
+            raise forms.ValidationError('Discount must be between 1 and 100.')
+        return discount
+
+    def clean(self):
+        cleaned_data = super().clean()
+        valid_from = cleaned_data.get('valid_from')
+        valid_to = cleaned_data.get('valid_to')
+
+        if valid_from and valid_to and valid_to <= valid_from:
+            raise forms.ValidationError(
+                'End date must be later than start date.'
+            )
+
+        return cleaned_data
