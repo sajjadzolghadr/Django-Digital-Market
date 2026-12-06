@@ -41,4 +41,5 @@ urlpatterns = [
     path('reset/done/',auth_views.PasswordResetCompleteView.as_view(template_name='myapp/password_reset_complete.html'),name='password_reset_complete'),
     path('create-category/', views.create_category, name='create_category'),
     path('delete-order/<int:id>/', views.delete_order, name='delete_order'),
+    path('create-coupon/', views.create_coupon, name='create_coupon'),
 ]
