@@ -49,6 +49,13 @@ class Customer(models.Model):
 
 class Order(models.Model):
     customer = models.ForeignKey(Customer, on_delete=models.CASCADE)
+    coupon = models.ForeignKey(
+        Coupon,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True
+    )
+    discount_amount = models.FloatField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
 class OrderDetail(models.Model):
