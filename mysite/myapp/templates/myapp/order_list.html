@@ -10,7 +10,37 @@
 <div class="card p-3 mb-2">
     <h5>Order #{{ order.id }}</h5>
     <p>Items: {{ order.item_count }}</p>
-    <p>Total: ${{ order.total|floatformat:2 }}</p>
+
+<div class="mb-2">
+    {% if order.coupon %}
+        <p class="mb-1">
+            Subtotal:
+            ${{ order.total|floatformat:2 }}
+        </p>
+
+        <p class="mb-1">
+            Coupon:
+            <span class="badge bg-success">
+                {{ order.coupon.code }} - {{ order.coupon.discount }}% OFF
+            </span>
+        </p>
+
+        <p class="text-danger mb-1">
+            Coupon Discount:
+            -${{ order.discount_amount|floatformat:2 }}
+        </p>
+
+        <h5 class="text-success fw-bold mb-0">
+            Final Total:
+            ${{ order.final_total|floatformat:2 }}
+        </h5>
+    {% else %}
+        <h5 class="text-success fw-bold mb-0">
+            Total: ${{ order.final_total|floatformat:2 }}
+        </h5>
+    {% endif %}
+</div>
+
 
     {% if order.details.all.0.has_paid %}
         <span class="badge bg-success">Paid</span>
