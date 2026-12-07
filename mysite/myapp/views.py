@@ -130,24 +130,35 @@ def create_product(request):
 
     return render(request, 'myapp/create_product.html', {'form': form})
 
+
 @login_required
 def orders_list(request):
     orders = Order.objects.filter(
         customer__user=request.user
     ).prefetch_related('details').order_by('-created_at')
+
     for order in orders:
+        details = order.details.all()
+
         order.item_count = sum(
             detail.quantity
-            for detail in order.details.all()
+            for detail in details
         )
+
         order.total = sum(
             detail.amount
-            for detail in order.details.all()
+            for detail in details
+        )
+
+        order.final_total = max(
+            0,
+            order.total - order.discount_amount
         )
 
     return render(request, 'myapp/order_list.html', {
         'orders': orders
     })
+
 @login_required
 def order_detail(request, id):
     order = get_object_or_404(
