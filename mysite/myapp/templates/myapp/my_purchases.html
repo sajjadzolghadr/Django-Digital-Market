@@ -51,13 +51,28 @@
     Total: ${{ total|floatformat:2 }}
   </h4>
 
-  <form method="post" action="{% url 'submit_order' %}">
+
+<form method="post" action="{% url 'submit_order' %}">
     {% csrf_token %}
 
-    <button class="btn btn-success">
-      Checkout Order
+    <div class="mb-3">
+        <label for="coupon_code" class="form-label fw-semibold">
+            Coupon Code
+        </label>
+        <input
+            type="text"
+            name="coupon_code"
+            id="coupon_code"
+            class="form-control"
+            placeholder="Enter your coupon code"
+        >
+    </div>
+
+    <button type="submit" class="btn btn-success">
+        Checkout Order
     </button>
-  </form>
+</form>
+
 {% endif %}
 
 {% endblock %}
