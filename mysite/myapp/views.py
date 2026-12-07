@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 from django.db.models import Sum , Q,Avg
 from django.shortcuts import render,get_object_or_404,redirect
 from .forms import ProductForm, RegisterForm, ReviewForm, ProfileForm , CategoryForm , CouponForm
-from .models import Product, OrderDetail, Purchase, Order, Customer, Wishlist, Review, Notification
+from .models import Product, OrderDetail, Purchase, Order, Customer, Wishlist, Review, Notification, Coupon
 from django.http import FileResponse
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
@@ -298,42 +298,87 @@ def my_purchases(request):
         'total': total
     })
 
+
 @login_required
 def submit_order(request):
     if request.method == 'POST':
-        purchases = Purchase.objects.filter(user=request.user)
-        customer = get_object_or_404(Customer,user=request.user)
+        purchases = Purchase.objects.filter(
+            user=request.user
+        ).select_related('product')
 
-        if purchases.exists():
-            for purchase in purchases.select_related('product'):
-                if purchase.quantity > purchase.product.stock:
-                    messages.error(
-                        request,
-                        f'Not enough stock for "{purchase.product.name}". '
-                        f'Available: {purchase.product.stock}, '
-                        f'Requested: {purchase.quantity}.'
-                    )
-                    return redirect('my_purchases')
-            order = Order.objects.create(customer=customer)
+        customer = get_object_or_404(Customer, user=request.user)
 
-            for purchase in purchases:
-                OrderDetail.objects.create(
-                    order=order,
-                    product=purchase.product,
-                    quantity=purchase.quantity,
-                    amount=(purchase.product.price *(100 - purchase.product.discount) / 100) * purchase.quantity,
-                    has_paid=False
+        if not purchases.exists():
+            return redirect('my_purchases')
+
+        # Check stock availability
+        for purchase in purchases:
+            if purchase.quantity > purchase.product.stock:
+                messages.error(
+                    request,
+                    f'Not enough stock for "{purchase.product.name}". '
+                    f'Available: {purchase.product.stock}, '
+                    f'Requested: {purchase.quantity}.'
                 )
-            Notification.objects.create(
-                    user=request.user,
-                    message=f"Order #{order.id} was created successfully."
-                )
+                return redirect('my_purchases')
 
-            purchases.delete()
+        # Calculate cart total after product discounts
+        subtotal = sum(
+            purchase.product.price
+            * (100 - purchase.product.discount) / 100
+            * purchase.quantity
+            for purchase in purchases
+        )
+
+        # Validate coupon
+        coupon = None
+        discount_amount = 0
+        coupon_code = request.POST.get('coupon_code', '').strip().upper()
+
+        if coupon_code:
+            coupon = Coupon.objects.filter(code__iexact=coupon_code).first()
+
+            if not coupon or not coupon.is_valid():
+                messages.error(request, 'Invalid or expired coupon code.')
+                return redirect('my_purchases')
+
+            discount_amount = subtotal * coupon.discount / 100
+
+        # Create order
+        order = Order.objects.create(
+            customer=customer,
+            coupon=coupon,
+            discount_amount=discount_amount
+        )
+
+        for purchase in purchases:
+            OrderDetail.objects.create(
+                order=order,
+                product=purchase.product,
+                quantity=purchase.quantity,
+                amount=(
+                    purchase.product.price
+                    * (100 - purchase.product.discount) / 100
+                ) * purchase.quantity,
+                has_paid=False
+            )
+
+        Notification.objects.create(
+            user=request.user,
+            message=f"Order #{order.id} was created successfully."
+        )
+
+        purchases.delete()
+
+        messages.success(
+            request,
+            f'Order created successfully. Coupon discount: ${discount_amount:.2f}'
+        )
 
         return redirect('orders_list')
 
     return redirect('my_purchases')
+
 
 
 @login_required
