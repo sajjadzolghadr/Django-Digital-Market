@@ -356,6 +356,17 @@ def submit_order(request):
                 messages.error(request, 'Invalid or expired coupon code.')
                 return redirect('my_purchases')
 
+            # Check whether this user has already used this coupon
+            if Order.objects.filter(
+                    customer=customer,
+                    coupon=coupon
+            ).exists():
+                messages.error(
+                    request,
+                    'You have already used this coupon.'
+                )
+                return redirect('my_purchases')
+
             discount_amount = subtotal * coupon.discount / 100
 
         # Create order
