@@ -170,10 +170,13 @@ def order_detail(request, id):
     details = OrderDetail.objects.filter(order=order)
     total = sum(detail.amount for detail in details)
 
+    final_total = max(0, total - order.discount_amount)
+
     return render(request, 'myapp/order_detail.html', {
         'order': order,
         'details': details,
         'total': total,
+        'final_total': final_total,
     })
 
 
