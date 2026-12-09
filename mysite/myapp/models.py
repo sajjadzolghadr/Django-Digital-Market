@@ -59,10 +59,23 @@ class Order(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
 class OrderDetail(models.Model):
-    order = models.ForeignKey(Order,on_delete=models.CASCADE,related_name='details')
-    product = models.ForeignKey(Product,on_delete=models.SET_NULL,null=True,blank=True)
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.CASCADE,
+        related_name='details'
+    )
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True
+    )
     quantity = models.PositiveIntegerField(default=1)
+
+    original_amount = models.FloatField(default=0)
+    product_discount = models.PositiveIntegerField(default=0)
     amount = models.FloatField()
+
     has_paid = models.BooleanField(default=False)
     created_on = models.DateTimeField(auto_now_add=True)
     updated_on = models.DateTimeField(auto_now=True)
