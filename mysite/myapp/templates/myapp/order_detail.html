@@ -12,7 +12,26 @@
 <div class="card p-3 mb-2">
     <h5>{{ detail.product.name }}</h5>
     <p>Quantity: {{ detail.quantity }}</p>
-    <p>Amount: ${{ detail.amount|floatformat:2 }}</p>
+
+{% if detail.product_discount > 0 %}
+    <div class="mb-2">
+        <span class="text-muted text-decoration-line-through">
+            ${{ detail.original_amount|floatformat:2 }}
+        </span>
+
+        <span class="badge bg-danger ms-2">
+            {{ detail.product_discount }}% OFF
+        </span>
+
+        <p class="text-success fw-bold mb-0">
+            ${{ detail.amount|floatformat:2 }}
+        </p>
+    </div>
+{% else %}
+    <p>
+        Amount: ${{ detail.amount|floatformat:2 }}
+    </p>
+{% endif %}
 
     {% if detail.has_paid %}
     <span class="badge bg-success">Paid</span>
