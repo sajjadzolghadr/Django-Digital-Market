@@ -377,14 +377,20 @@ def submit_order(request):
         )
 
         for purchase in purchases:
+            product = purchase.product
+
+            original_amount = product.price * purchase.quantity
+
             OrderDetail.objects.create(
                 order=order,
-                product=purchase.product,
+                product=product,
                 quantity=purchase.quantity,
+                original_amount=original_amount,
+                product_discount=product.discount,
                 amount=(
-                    purchase.product.price
-                    * (100 - purchase.product.discount) / 100
-                ) * purchase.quantity,
+                               product.price
+                               * (100 - product.discount) / 100
+                       ) * purchase.quantity,
                 has_paid=False
             )
 
