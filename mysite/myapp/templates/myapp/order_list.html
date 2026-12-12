@@ -9,7 +9,33 @@
 {% for order in orders %}
 <div class="card p-3 mb-2">
     <h5>Order #{{ order.id }}</h5>
-    <p>Items: {{ order.item_count }}</p>
+    {% if order.product_discounts %}
+    <div class="mb-2">
+        <h6 class="fw-bold">Product Discounts:</h6>
+
+        {% for detail in order.product_discounts %}
+            <div class="small mb-2">
+                <strong>
+                    {{ detail.product.name|default:"Deleted Product" }}
+                </strong>
+
+                <div>
+                    <span class="text-muted text-decoration-line-through">
+                        ${{ detail.original_amount|floatformat:2 }}
+                    </span>
+
+                    <span class="badge bg-danger">
+                        {{ detail.product_discount }}% OFF
+                    </span>
+
+                    <span class="text-success fw-bold">
+                        ${{ detail.amount|floatformat:2 }}
+                    </span>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
 
 <div class="mb-2">
     {% if order.coupon %}
