@@ -154,6 +154,10 @@ def orders_list(request):
             0,
             order.total - order.discount_amount
         )
+        order.product_discounts = [
+            detail for detail in details
+            if detail.product_discount > 0
+        ]
 
     return render(request, 'myapp/order_list.html', {
         'orders': orders
