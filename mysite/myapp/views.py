@@ -934,3 +934,15 @@ def create_coupon(request):
         'form': form
     })
 
+@login_required
+def my_coupons(request):
+    if not request.user.groups.filter(name='seller').exists():
+        return redirect('invalid')
+
+    coupons = Coupon.objects.filter(
+        seller=request.user
+    ).order_by('-id')
+
+    return render(request, 'myapp/my_coupons.html', {
+        'coupons': coupons
+    })
