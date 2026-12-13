@@ -922,7 +922,9 @@ def create_coupon(request):
     if request.method == 'POST':
         form = CouponForm(request.POST)
         if form.is_valid():
-            form.save()
+            coupon = form.save(commit=False)
+            coupon.seller = request.user
+            coupon.save()
             messages.success(request, 'Coupon created successfully.')
             return redirect('create_coupon')
     else:
