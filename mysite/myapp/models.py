@@ -23,6 +23,7 @@ class Product(models.Model):
         return self.name
 
 class Coupon(models.Model):
+    seller = models.ForeignKey(User,on_delete=models.CASCADE,related_name='coupons',null=True,blank=True)
     code = models.CharField(max_length=50, unique=True)
     discount = models.PositiveIntegerField()
     valid_from = models.DateTimeField()

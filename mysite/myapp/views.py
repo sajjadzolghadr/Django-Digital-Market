@@ -355,7 +355,6 @@ def submit_order(request):
 
         if coupon_code:
             coupon = Coupon.objects.filter(code__iexact=coupon_code).first()
-
             if not coupon or not coupon.is_valid():
                 messages.error(request, 'Invalid or expired coupon code.')
                 return redirect('my_purchases')
@@ -932,3 +931,4 @@ def create_coupon(request):
     return render(request, 'myapp/create_coupon.html', {
         'form': form
     })
+
