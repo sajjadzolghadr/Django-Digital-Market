@@ -42,4 +42,5 @@ urlpatterns = [
     path('create-category/', views.create_category, name='create_category'),
     path('delete-order/<int:id>/', views.delete_order, name='delete_order'),
     path('create-coupon/', views.create_coupon, name='create_coupon'),
+    path('my-coupons/', views.my_coupons, name='my_coupons'),
 ]
