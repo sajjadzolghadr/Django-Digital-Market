@@ -946,3 +946,21 @@ def my_coupons(request):
     return render(request, 'myapp/my_coupons.html', {
         'coupons': coupons
     })
+
+@login_required
+def toggle_coupon(request, id):
+    coupon = get_object_or_404(
+        Coupon,
+        id=id,
+        seller=request.user
+    )
+
+    if not request.user.groups.filter(name='seller').exists():
+        return redirect('invalid')
+
+    if request.method == 'POST':
+        coupon.active = not coupon.active
+        coupon.save()
+        messages.success(request, 'Coupon status updated successfully.')
+
+    return redirect('my_coupons')
