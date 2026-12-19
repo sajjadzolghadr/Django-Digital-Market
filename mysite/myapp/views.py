@@ -964,3 +964,29 @@ def toggle_coupon(request, id):
         messages.success(request, 'Coupon status updated successfully.')
 
     return redirect('my_coupons')
+
+
+@login_required
+def edit_coupon(request, id):
+    if not request.user.groups.filter(name='seller').exists():
+        return redirect('invalid')
+
+    coupon = get_object_or_404(
+        Coupon,
+        id=id,
+        seller=request.user
+    )
+
+    if request.method == 'POST':
+        form = CouponForm(request.POST, instance=coupon)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Coupon updated successfully.')
+            return redirect('my_coupons')
+    else:
+        form = CouponForm(instance=coupon)
+
+    return render(request, 'myapp/edit_coupon.html', {
+        'form': form,
+        'coupon': coupon
+    })
