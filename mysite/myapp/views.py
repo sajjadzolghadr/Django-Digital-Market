@@ -990,3 +990,21 @@ def edit_coupon(request, id):
         'form': form,
         'coupon': coupon
     })
+
+
+@login_required
+def delete_coupon(request, id):
+    if not request.user.groups.filter(name='seller').exists():
+        return redirect('invalid')
+
+    coupon = get_object_or_404(
+        Coupon,
+        id=id,
+        seller=request.user
+    )
+
+    if request.method == 'POST':
+        coupon.delete()
+        messages.success(request, 'Coupon deleted successfully.')
+
+    return redirect('my_coupons')
