@@ -1008,3 +1008,22 @@ def delete_coupon(request, id):
         messages.success(request, 'Coupon deleted successfully.')
 
     return redirect('my_coupons')
+
+def add_to_compare(request, id):
+    if request.method == 'POST':
+        product = get_object_or_404(Product, id=id)
+
+        compare_list = request.session.get('compare_list', [])
+
+        if id in compare_list:
+            messages.info(request, 'Product is already in comparison list.')
+
+        elif len(compare_list) >= 4:
+            messages.error(request, 'You can compare up to 4 products.')
+
+        else:
+            compare_list.append(id)
+            request.session['compare_list'] = compare_list
+            messages.success(request, 'Product added to comparison list.')
+
+    return redirect('compare_products')
